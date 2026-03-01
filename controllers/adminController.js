@@ -91,11 +91,22 @@ const loginAdmin = async (req, res) => {
 // @route   POST /api/admin/logout
 // @access  Private
 const logoutAdmin = (req, res) => {
-    res.cookie("token", "", {
-        httpOnly: true,
-        expires: new Date(0),
-    })
-        .json({ message: "Logged out successfully" });
+    try {
+        res.cookie("token", "", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            expires: new Date(0), // better than maxAge: 0
+        });
+
+        return res.status(200).json({
+            message: "Logged out successfully",
+        });
+
+    } catch (error) {
+        console.log("logout error : ", error);
+        return res.status(500).json({ message: "Server error" });
+    }
 };
 
 // @desc    Check admin auth
